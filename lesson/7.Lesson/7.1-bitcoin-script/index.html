@@ -241,37 +241,12 @@
         ]
       }
     </script>
+    <script>
+      window.LESSON_MANUAL_START = true;
+    </script>
+    <script src="../../shared/lesson-engine.js"></script>
     <script type="module">
-      const $ = (s, r = document) => r.querySelector(s);
-      const L = JSON.parse($("#lesson-data").textContent);
-      const escapeHTML = (s) =>
-        String(s).replace(
-          /[&<>"']/g,
-          (c) =>
-            ({
-              "&": "&amp;",
-              "<": "&lt;",
-              ">": "&gt;",
-              '"': "&quot;",
-              "'": "&#39;",
-            })[c],
-        );
-      const inline = (s) =>
-        s
-          .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-          .replace(/\*(.+?)\*/g, "<i>$1</i>")
-          .replace(/`(.+?)`/g, "<code>$1</code>");
-      const md = (s) =>
-        s
-          .split("\n\n")
-          .map((p) => `<p>${inline(p)}</p>`)
-          .join("");
-      const wrap = (h, c = "") => {
-        const d = document.createElement("div");
-        d.className = "blk " + c;
-        d.innerHTML = h;
-        return d;
-      };
+      const { $, L, inline, md, wrap, escapeHTML, done } = LessonEngine.helpers;
 
       // Stack drawing. Each step is { label, state }; state is the stack, bottom to top.
       function stackSVG(steps) {
@@ -316,29 +291,6 @@
         { label: "EQUAL", state: [1] },
       ];
 
-      const ACT = ["widget", "reflect"];
-      let P = {};
-      const KEY = "bitshala-learn:" + L.id;
-      try {
-        P = JSON.parse(localStorage.getItem(KEY) || "{}");
-      } catch {}
-      const total = () =>
-        L.sections.flatMap((s) => s.blocks).filter((b) => ACT.includes(b.type))
-          .length;
-      function prog() {
-        const n = Object.keys(P).length,
-          t = total();
-        $("#prog").textContent = `${n} of ${t} activities`;
-        $("#bar").style.width = (n / t) * 100 + "%";
-      }
-      function done(id) {
-        if (P[id]) return;
-        P[id] = 1;
-        try {
-          localStorage.setItem(KEY, JSON.stringify(P));
-        } catch {}
-        prog();
-      }
       const fmtStack = (s) =>
         s.length ? "[" + s.join(", ") + "]" : "[ empty ]";
       function terminalLine(cmd, out, err = false) {
@@ -606,54 +558,7 @@
         },
       };
 
-      const BLOCKS = {
-        text: (b) => wrap(md(b.md)),
-        aside: (b) => wrap(inline(b.md), "aside"),
-        figure: (b) => {
-          const el = document.createElement("figure");
-          const a = ASSETS[b.asset];
-          el.innerHTML =
-            (typeof a === "function" ? a() : a) +
-            `<figcaption>${b.caption}</figcaption>`;
-          return el;
-        },
-        widget: (b) => {
-          const el = wrap("");
-          WIDGETS[b.name](el, () => done(b.id));
-          return el;
-        },
-        reflect: (b) => {
-          const el = wrap(
-            `<div class="try"><span class="label">Write your note</span><p>${b.prompt}</p><textarea placeholder="${b.placeholder}"></textarea><button data-go>Compare with an example</button><div class="out"></div></div>`,
-          );
-          $("[data-go]", el).onclick = () => {
-            $(".out", el).innerHTML =
-              `<p>${b.model}</p><p class="small">Use this as a comparison, not something you need to copy word for word.</p>`;
-            done(b.id);
-          };
-          return el;
-        },
-        next: () => {
-          const n = L.next;
-          return wrap(
-            `<div class="label">Next lesson</div><h3>${n.id} ${n.title}</h3><p>${n.teaser}</p>`,
-            "next",
-          );
-        },
-      };
-      $("#head").innerHTML =
-        `<div class="kicker">${L.phase} · ${L.module}</div><h1>${L.title}</h1><p class="sub">${L.subtitle}</p><div class="meta">Lesson ${L.id} · about ${L.minutes} minutes · ${L.level}</div>`;
-      const main = $("#lesson");
-      L.sections.forEach((s) => {
-        const sec = document.createElement("section");
-        sec.id = s.id;
-        sec.innerHTML = `<div class="label">${s.label}</div><h2>${s.title}</h2>`;
-        s.blocks.forEach((b) => {
-          if (BLOCKS[b.type]) sec.appendChild(BLOCKS[b.type](b));
-        });
-        main.appendChild(sec);
-      });
-      prog();
+      LessonEngine.start({ widgets: WIDGETS, assets: ASSETS });
     </script>
     <script type="module" src="../../navigation.js"></script>
   </body>

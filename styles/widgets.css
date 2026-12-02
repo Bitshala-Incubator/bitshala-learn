@@ -1521,3 +1521,91 @@ button[aria-pressed="true"] {
   border: 1px solid var(--line);
   border-radius: 6px;
 }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])
+    figure
+    svg[class$="-svg"]
+    :is([fill="#f6ead6" i], [fill="#f5e8d4" i]) {
+    fill: var(--soft);
+  }
+  :root:not([data-theme="light"]) figure svg[class$="-svg"] [fill="#fffaf1" i] {
+    fill: var(--bg);
+  }
+  :root:not([data-theme="light"])
+    figure
+    svg[class$="-svg"]
+    :is(
+      [fill="#e3f0e8" i],
+      [fill="#dceee3" i],
+      [fill="#f1f7f2" i],
+      [fill="#dcebe4" i],
+      [fill="#e5ebe8" i],
+      [fill="#e1e6e4" i]
+    ) {
+    fill: color-mix(in srgb, var(--soft) 80%, #43836a);
+  }
+  :root:not([data-theme="light"])
+    figure
+    svg[class$="-svg"]
+    :is([fill="#f6dedb" i], [fill="#fff5eb" i]) {
+    fill: color-mix(in srgb, var(--soft) 80%, #c85b31);
+  }
+  :root:not([data-theme="light"])
+    figure
+    svg[class$="-svg"]
+    :is([fill="#f4dfac" i], [fill="#f5d077" i], [fill="#f3cb75" i]) {
+    fill: color-mix(in srgb, var(--soft) 70%, #c18a2c);
+  }
+  :root:not([data-theme="light"])
+    figure
+    svg[class$="-svg"]
+    :is(
+      [stroke="#3c332d" i],
+      [stroke="#3b332d" i],
+      [stroke="#3e3530" i],
+      [stroke="#332b27" i]
+    ) {
+    stroke: var(--ink);
+  }
+  :root:not([data-theme="light"])
+    figure
+    svg[class$="-svg"]
+    :is(
+      [stroke="#74695e" i],
+      [stroke="#b7a98f" i],
+      [stroke="#bcae98" i],
+      [stroke="#c9b99f" i],
+      [stroke="#cbb89a" i],
+      [stroke="#d8cbb5" i]
+    ) {
+    stroke: var(--line);
+  }
+  :root:not([data-theme="light"])
+    figure
+    svg[class$="-svg"]
+    text:not(.screen-line) {
+    fill: var(--ink);
+  }
+  :root:not([data-theme="light"]) figure svg[class$="-svg"] text.muted {
+    fill: var(--mut);
+  }
+  :root:not([data-theme="light"])
+    figure
+    svg[class$="-svg"]
+    :is(text.safe, text.green) {
+    fill: #5bb48f;
+  }
+  :root:not([data-theme="light"])
+    figure
+    svg[class$="-svg"]
+    :is(text.alert, text.red) {
+    fill: #e07a6a;
+  }
+  :root:not([data-theme="light"])
+    figure
+    svg[class$="-svg"]
+    :is(text.accent, text.orange) {
+    fill: var(--acc);
+  }
+}

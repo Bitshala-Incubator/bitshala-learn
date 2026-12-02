@@ -416,59 +416,11 @@
     </script>
 
     <script>
-      const $ = (s, r = document) => r.querySelector(s);
-      const L = JSON.parse($("#lesson-data").textContent),
-        QB = Object.fromEntries(
-          JSON.parse($("#quiz-bank").textContent).map((q) => [q.id, q]),
-        );
-      const KEY = "bitshala-learn:" + L.id;
-      let P = {};
-      try {
-        P = JSON.parse(localStorage.getItem(KEY) || "{}");
-      } catch (e) {}
-      const inl = (s) =>
-        s
-          .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-          .replace(/\*(.+?)\*/g, "<i>$1</i>");
-      const md = (s) =>
-        s
-          .split("\n\n")
-          .map((p) => `<p>${inl(p)}</p>`)
-          .join("");
-      const wrap = (h, c = "") => {
-        const d = document.createElement("div");
-        d.className = "blk " + c;
-        d.innerHTML = h;
-        return d;
-      };
-      const ACT = ["widget", "choice", "reflect"];
-      const total = () =>
-        L.sections
-          .flatMap((s) => s.blocks)
-          .reduce(
-            (n, b) =>
-              n +
-              (b.type === "quiz"
-                ? b.questionIds.length
-                : ACT.includes(b.type)
-                  ? 1
-                  : 0),
-            0,
-          );
-      function prog() {
-        const n = Object.keys(P).length,
-          t = total();
-        $("#prog").textContent = n + " of " + t + " activities";
-        $("#bar").style.width = (n / t) * 100 + "%";
-      }
-      function done(id) {
-        if (P[id]) return;
-        P[id] = 1;
-        try {
-          localStorage.setItem(KEY, JSON.stringify(P));
-        } catch (e) {}
-        prog();
-      }
+      window.LESSON_MANUAL_START = true;
+    </script>
+    <script src="../../shared/lesson-engine.js"></script>
+    <script>
+      const { $, md, wrap, inl, done } = LessonEngine.helpers;
 
       const WIDGETS = {
         /* a four-stage wizard: pick real UTXOs, pick the real output, then type the
@@ -599,102 +551,11 @@
         },
       };
 
-      const BLOCKS = {
-        text: (b) => wrap(md(b.md)),
-        aside: (b) => wrap(inl(b.md), "aside"),
-        figure: (b) => {
-          const a = ASSETS[b.asset];
-          const el = document.createElement("figure");
-          el.innerHTML =
-            (/^(https?:|data:)/.test(a)
-              ? `<img src="${a}" alt="${b.caption}" style="max-width:100%">`
-              : a) + `<figcaption>${b.caption}</figcaption>`;
-          return el;
-        },
-        timeline: (b) =>
-          wrap(
-            b.items.map((i) => `<div><b>${i.when}</b>${i.text}</div>`).join(""),
-            "tl",
-          ),
-        widget: (b) => {
-          const el = wrap("");
-          WIDGETS[b.name](el, b.props || {}, () => done(b.id));
-          return el;
-        },
-        quiz: (b) => {
-          const el = wrap(
-            b.questionIds
-              .map((id) => {
-                const q = QB[id];
-                return `<div class="q"><b>${q.prompt}</b>${q.options.map((t, j) => `<button class="opt" data-q="${id}" data-j="${j}">${t}</button>`).join("")}<div class="msg" id="f-${id}"></div></div>`;
-              })
-              .join(""),
-          );
-          el.querySelectorAll("[data-q]").forEach(
-            (x) =>
-              (x.onclick = () => {
-                const q = QB[x.dataset.q],
-                  ok = +x.dataset.j === q.answer;
-                x.classList.add(ok ? "right" : "wrong");
-                $("#f-" + q.id, el).textContent = ok ? q.right : q.wrong;
-                if (ok) done("q:" + q.id);
-              }),
-          );
-          return el;
-        },
-        reflect: (b) => {
-          const el = wrap(
-            `<div class="try">${md(b.prompt)}<textarea placeholder="${b.placeholder || ""}"></textarea><button data-go>Compare with ours</button><div class="out" style="margin-top:14px"></div></div>`,
-          );
-          $("[data-go]", el).onclick = () => {
-            $(".out", el).innerHTML = `<p>${inl(b.model)}</p>`;
-            done(b.id);
-          };
-          return el;
-        },
-        next: () => {
-          const n = L.next;
-          return wrap(
-            `<span class="label">Next lesson</span><h3>${n.id} ${n.title}</h3><p>${n.teaser}</p><a class="next-link" href="../../3.Lesson/3.1-bitcoin-core/">Start lesson ${n.id} →</a>`,
-            "next",
-          );
-        },
-      };
-
-      const errs = [];
-      L.sections.forEach((s) =>
-        s.blocks.forEach((b) => {
-          if (!BLOCKS[b.type])
-            errs.push(s.id + ': unknown block "' + b.type + '"');
-          if (b.type === "widget" && !WIDGETS[b.name])
-            errs.push(s.id + ': unknown widget "' + b.name + '"');
-          if (b.type === "figure" && !ASSETS[b.asset])
-            errs.push(s.id + ': missing asset "' + b.asset + '"');
-          if (b.type === "quiz")
-            b.questionIds.forEach((q) => {
-              if (!QB[q]) errs.push(s.id + ': missing question "' + q + '"');
-            });
-        }),
-      );
-      if (errs.length) {
-        const w = $("#warn");
-        w.style.display = "block";
-        w.innerHTML = errs.join("<br>");
-      }
-
-      $("#head").innerHTML =
-        `<div class="kicker">${L.phase} · ${L.module}</div><h1>${L.title}</h1><p class="sub">${L.subtitle}</p><div class="meta">Lesson ${L.id} · about ${L.minutes} minutes · ${L.level}</div>`;
-      const main = $("#lesson");
-      L.sections.forEach((s, i) => {
-        const sec = document.createElement("section");
-        sec.id = s.id;
-        sec.innerHTML = `<div class="label">${s.label}</div><h2>${s.title}</h2>`;
-        s.blocks.forEach((b) => {
-          if (BLOCKS[b.type]) sec.appendChild(BLOCKS[b.type](b));
-        });
-        main.appendChild(sec);
+      LessonEngine.start({
+        widgets: WIDGETS,
+        assets: ASSETS,
+        widgetArgs: "el-p-fin",
       });
-      prog();
     </script>
     <script type="module" src="../../navigation.js"></script>
   </body>

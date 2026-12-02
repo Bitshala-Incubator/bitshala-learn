@@ -128,25 +128,25 @@
                 "name": "Checks",
                 "props": {
                   "key": "ex-rounds",
-                  "label": "Exercise 3 · Count the rounds",
+                  "label": "Exercise 3 · Predict the spread",
                   "icon": "target",
-                  "intro": "Use the simulation you just ran. Add one more link, C to F, and count again.",
+                  "intro": "The simulation always starts at A, so it cannot answer these. Trace the links from Exercise 2 yourself: A–B, B–C, C–D, D–E, E–F, F–A, B–E and A–E.",
                   "steps": [
                     {
-                      "label": "Rounds until every node has it, with the original six links",
+                      "label": "Rounds until every node has it if the transaction starts at C instead of A",
                       "type": "number",
-                      "answer": "2",
-                      "hint": "Round 1 reaches B, E and F. Round 2 reaches C and D."
+                      "answer": "3",
+                      "hint": "Round 1 reaches C’s neighbours, B and D. Round 2 reaches their neighbours, A and E. One node is still missing."
                     },
                     {
-                      "label": "Rounds with the extra C to F link (it does not add a round here)",
+                      "label": "Extra links A would need so that every other node is one hop away (A already has three)",
                       "type": "number",
                       "answer": "2",
-                      "hint": "C already gets the transaction in round 2, so the new link adds nothing to the count."
+                      "hint": "A has five other nodes to reach directly. It is already linked to B, E and F, so count the ones left."
                     }
                   ],
                   "button": "Check",
-                  "done": "Both correct. Extra links can make a spread faster, but only when they reach nodes that would otherwise wait.",
+                  "done": "Both correct. The number of rounds is the longest shortest path from the start, and a node with a direct link to everyone needs only one round.",
                   "reveal": "<p>Nodes pass things on at the same time, so the spread grows like rings from the start. The number of rounds is the longest shortest path from the start to any node.</p>"
                 }
               }

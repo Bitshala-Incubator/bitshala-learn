@@ -66,7 +66,7 @@
           },
           {
             "id": "vector1",
-            "label": "Mission 1 of 5 · Investigate the standard",
+            "label": "Mission 1 of 4 · Investigate the standard",
             "title": "Find the rule before you trust the output",
             "blocks": [
               {
@@ -91,7 +91,7 @@
           },
           {
             "id": "buildtrace",
-            "label": "Missions 2–3 of 5 · Code lab",
+            "label": "Missions 2–3 of 4 · Code lab",
             "title": "Derive the master key, then a child, then your own",
             "blocks": [
               {
@@ -118,7 +118,7 @@
           },
           {
             "id": "watchonly",
-            "label": "Mission 4 of 5 · Watch-only wallets",
+            "label": "Mission 4 of 4 · Watch-only wallets",
             "title": "Can you derive a key without the private key?",
             "blocks": [
               {
@@ -206,8 +206,12 @@
         ]
       }
     </script>
+    <script>
+      window.LESSON_MANUAL_START = true;
+    </script>
+    <script src="../../shared/lesson-engine.js"></script>
     <script type="module">
-      const $ = (s, r = document) => r.querySelector(s);
+      const { $, L, inline, md, wrap, escapeHTML, done } = LessonEngine.helpers;
       let HDKey;
       try {
         ({ HDKey } =
@@ -220,7 +224,6 @@
         $("#prog").textContent = "Library failed to load";
         throw err;
       }
-      const L = JSON.parse($("#lesson-data").textContent);
       const TEST_SEED = "000102030405060708090a0b0c0d0e0f";
       const EXPECTED_XPRV =
         "xprv9s21ZrQH143K3QTDL4LXw2F7HEK3wJUD2nW2nRk4stbPy6cq3jPPqjiChkVvvNKmPGJxWUtg6LnF5kejMRNNU3TGtRBeJgk33yuGBxrMPHi";
@@ -250,34 +253,6 @@
           .slice(2)
           .split("/")
           .some((x) => x.endsWith("'"));
-      const escapeHTML = (s) =>
-        String(s).replace(
-          /[&<>"']/g,
-          (c) =>
-            ({
-              "&": "&amp;",
-              "<": "&lt;",
-              ">": "&gt;",
-              '"': "&quot;",
-              "'": "&#39;",
-            })[c],
-        );
-      const inline = (s) =>
-        s
-          .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-          .replace(/\*(.+?)\*/g, "<i>$1</i>")
-          .replace(/`(.+?)`/g, "<code>$1</code>");
-      const md = (s) =>
-        s
-          .split("\n\n")
-          .map((p) => `<p>${inline(p)}</p>`)
-          .join("");
-      const wrap = (h, c = "") => {
-        const d = document.createElement("div");
-        d.className = "blk " + c;
-        d.innerHTML = h;
-        return d;
-      };
       const ASSETS = {
         hierarchy: `<svg viewBox="0 0 440 190" fill="none" stroke="currentColor" stroke-width="1.3"><defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="currentColor"/></marker></defs><rect x="170" y="15" width="100" height="40" rx="6" fill="var(--soft)"/><text x="220" y="39" text-anchor="middle" stroke="none">Seed bytes</text><path d="M220 55v20" marker-end="url(#ar)"/><rect x="140" y="80" width="160" height="45" rx="6" fill="var(--soft)"/><text x="220" y="99" text-anchor="middle" stroke="none">Master extended key</text><text x="220" y="115" text-anchor="middle" stroke="none" font-size="9">private key + chain code</text><path d="M220 125L145 160M220 125L315 160" marker-end="url(#ar)"/><rect x="90" y="160" width="110" height="25" rx="6" fill="var(--soft)"/><text x="145" y="177" text-anchor="middle" stroke="none">Child 0</text><rect x="260" y="160" width="110" height="25" rx="6" fill="var(--soft)"/><text x="315" y="177" text-anchor="middle" stroke="none">Child 1</text></svg>`,
         chain: `<svg viewBox="0 0 490 100" fill="none" stroke="currentColor" stroke-width="1.2"><defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="currentColor"/></marker></defs>${[
@@ -293,29 +268,6 @@
           })
           .join("")}</svg>`,
       };
-      const ACT = ["widget", "reflect"];
-      let P = {};
-      const KEY = "bitshala-learn:" + L.id;
-      try {
-        P = JSON.parse(localStorage.getItem(KEY) || "{}");
-      } catch {}
-      const total = () =>
-        L.sections.flatMap((s) => s.blocks).filter((b) => ACT.includes(b.type))
-          .length;
-      function prog() {
-        const n = Object.keys(P).length,
-          t = total();
-        $("#prog").textContent = `${n} of ${t} activities`;
-        $("#bar").style.width = (n / t) * 100 + "%";
-      }
-      function done(id) {
-        if (P[id]) return;
-        P[id] = 1;
-        try {
-          localStorage.setItem(KEY, JSON.stringify(P));
-        } catch {}
-        prog();
-      }
       function terminalLine(cmd, out, err = false) {
         return `<div class="tline"><span class="tprompt">$</span>${escapeHTML(cmd)}</div><div class="tout${err ? " terr" : ""}">${escapeHTML(out)}</div>`;
       }
@@ -338,7 +290,7 @@
             ].filter(Boolean);
             if (bad.length === 0) {
               x.textContent =
-                "Verified: both extended keys match the published BIP32 test vector 1 exactly. Mission 1 of 5 done — keep scrolling for the live derivation lab.";
+                "Verified: both extended keys match the published BIP32 test vector 1 exactly. Mission 1 of 4 done — keep scrolling for the live derivation lab.";
               fin();
             } else {
               x.textContent = `Not a match: ${bad.join(" and ")} differs from the published test vector. Check that you derived from the seed at the master node (m) and copied the whole value.`;
@@ -403,7 +355,7 @@
               const actualXpub = master.publicExtendedKey;
               if (actualXpub === EXPECTED_XPUB) {
                 result.innerHTML =
-                  "Correct! All three expressions are right, and the derived master xpub matches the official BIP32 test vector exactly. Missions 2–3 of 5 done — next up: watch-only wallets.";
+                  "Correct! All three expressions are right, and the derived master xpub matches the official BIP32 test vector exactly. Missions 2–3 of 4 done — next up: watch-only wallets.";
                 fin();
               } else
                 result.textContent =
@@ -615,105 +567,14 @@
             if (stage === 3)
               $("[data-finish]", el).onclick = () => {
                 $("#finalmsg", el).textContent =
-                  "Hardened derivation uses the parent private key in its derivation input. The xpub only has public key data and a chain code, so it cannot compute that child. It also cannot sign transactions. Mission 4 of 5 done. Next, zoom out, then write the report.";
+                  "Hardened derivation uses the parent private key in its derivation input. The xpub only has public key data and a chain code, so it cannot compute that child. It also cannot sign transactions. Mission 4 of 4 done. Next, write the report.";
                 fin();
               };
           };
           draw();
         },
-        ExternalVerify(el, fin) {
-          el.classList.add("try");
-          let copied = false;
-          const draw = () => {
-            el.innerHTML = `<span class="label">Cross-check against an independent tool</span>
-   <p>1. Open <a href="https://iancoleman.io/bip39/" target="_blank" rel="noopener">iancoleman.io/bip39</a> in a new tab.</p>
-   <p>2. Copy the test seed below, scroll down on that page to the <b>BIP39 Seed</b> field, and paste it in there — overwriting whatever is already in it. This field recomputes the <b>BIP32 Root Key</b> the moment you paste.</p>
-   <div class="labinput"><input id="seedcopy" readonly value="${TEST_SEED}" aria-label="Test seed to copy"><button data-copy>${copied ? "Copied" : "Copy seed"}</button></div>
-   <p>3. Copy the <b>BIP32 Root Key</b> that site now shows, and paste it below.</p>
-   <div class="labinput"><input id="extresult" placeholder="Paste the BIP32 Root Key from iancoleman.io" aria-label="BIP32 root key from the external tool"><button data-check>Compare</button></div>
-   <div class="msg" data-result></div>
-   <p class="small">This is the same published test seed from Mission 1 — public test data, safe to paste anywhere for this exercise. Never paste a real mnemonic or seed into any website, this one included. For real funds, run a tool like this from a downloaded copy, offline.</p>`;
-            $("[data-copy]", el).onclick = async () => {
-              try {
-                await navigator.clipboard.writeText(TEST_SEED);
-                copied = true;
-              } catch {
-                $("#seedcopy", el).select();
-              }
-              draw();
-            };
-            $("[data-check]", el).onclick = () => {
-              const v = $("#extresult", el).value.trim();
-              const x = $("[data-result]", el);
-              if (!v) {
-                x.textContent =
-                  "Paste the root key the other tool computed, then compare.";
-                return;
-              }
-              if (v === EXPECTED_XPRV) {
-                x.textContent =
-                  "Match: iancoleman.io's independently-written implementation computed the exact same master extended key as the library running in this page. Two separate codebases, same seed, same result. Mission 5 of 5 done — that's all five. Scroll down to write up what you found.";
-                fin();
-              } else
-                x.textContent =
-                  "That doesn't match what this page computed. Double-check you pasted the seed into the BIP39 Seed field (not the mnemonic box), and that you copied the whole BIP32 Root Key.";
-            };
-          };
-          draw();
-        },
       };
-      const BLOCKS = {
-        text: (b) => wrap(md(b.md)),
-        aside: (b) => wrap(inline(b.md), "aside"),
-        figure: (b) => {
-          const el = document.createElement("figure");
-          el.innerHTML =
-            ASSETS[b.asset] + `<figcaption>${b.caption}</figcaption>`;
-          return el;
-        },
-        table: (b) => {
-          const el = document.createElement("div");
-          el.className = "blk";
-          el.innerHTML = `<table class="vtable"><thead><tr>${b.headers.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-          return el;
-        },
-        widget: (b) => {
-          const el = wrap("");
-          WIDGETS[b.name](el, () => done(b.id));
-          return el;
-        },
-        reflect: (b) => {
-          const el = wrap(
-            `<div class="try"><span class="label">Write your report</span><p>${b.prompt}</p><textarea placeholder="${b.placeholder}"></textarea><button data-go>Compare with an example</button><div class="out"></div></div>`,
-          );
-          $("[data-go]", el).onclick = () => {
-            $(".out", el).innerHTML =
-              `<p>${b.model}</p><p class="small">Use this as a comparison, not something you need to copy word for word.</p>`;
-            done(b.id);
-          };
-          return el;
-        },
-        next: () => {
-          const n = L.next;
-          return wrap(
-            `<span class="label">Next lesson</span><h3>${n.id} ${n.title}</h3><p>${n.teaser}</p><a class="next-link" href="../../5.Lesson/5.2-Seed-Phrases/">Start lesson ${n.id} →</a>`,
-            "next",
-          );
-        },
-      };
-      $("#head").innerHTML =
-        `<div class="kicker">${L.phase} · ${L.module}</div><h1>${L.title}</h1><p class="sub">${L.subtitle}</p><div class="meta">Lesson ${L.id} · about ${L.minutes} minutes · ${L.level}</div>`;
-      const main = $("#lesson");
-      L.sections.forEach((s) => {
-        const sec = document.createElement("section");
-        sec.id = s.id;
-        sec.innerHTML = `<div class="label">${s.label}</div><h2>${s.title}</h2>`;
-        s.blocks.forEach((b) => {
-          if (BLOCKS[b.type]) sec.appendChild(BLOCKS[b.type](b));
-        });
-        main.appendChild(sec);
-      });
-      prog();
+      LessonEngine.start({ widgets: WIDGETS, assets: ASSETS });
     </script>
     <script type="module" src="../../navigation.js"></script>
   </body>

@@ -400,67 +400,18 @@
         ]
       }
     </script>
+    <script>
+      window.LESSON_MANUAL_START = true;
+    </script>
+    <script src="../../shared/lesson-engine.js"></script>
     <script type="module">
-      const $ = (s, r = document) => r.querySelector(s);
-      const L = JSON.parse($("#lesson-data").textContent);
-      const escapeHTML = (s) =>
-        String(s).replace(
-          /[&<>"']/g,
-          (c) =>
-            ({
-              "&": "&amp;",
-              "<": "&lt;",
-              ">": "&gt;",
-              '"': "&quot;",
-              "'": "&#39;",
-            })[c],
-        );
-      const inline = (s) =>
-        s
-          .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-          .replace(/\*(.+?)\*/g, "<i>$1</i>")
-          .replace(/`(.+?)`/g, "<code>$1</code>");
-      const md = (s) =>
-        s
-          .split("\n\n")
-          .map((p) => `<p>${inline(p)}</p>`)
-          .join("");
-      const wrap = (h, c = "") => {
-        const d = document.createElement("div");
-        d.className = "blk " + c;
-        d.innerHTML = h;
-        return d;
-      };
+      const { $, L, inline, md, wrap, escapeHTML, done } = LessonEngine.helpers;
 
       const ASSETS = {
         multisig: `<svg viewBox="0 0 520 200" fill="none" stroke="currentColor" stroke-width="1.2"><defs><marker id="msArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="currentColor"/></marker></defs><rect x="10" y="14" width="150" height="44" fill="var(--soft)"/><text x="85" y="40" text-anchor="middle" stroke="none" font-size="11">Aarav’s key</text><rect x="185" y="14" width="150" height="44" fill="var(--soft)"/><text x="260" y="40" text-anchor="middle" stroke="none" font-size="11">Meera’s key</text><rect x="360" y="14" width="150" height="44" fill="none" stroke-dasharray="4 3"/><text x="435" y="40" text-anchor="middle" stroke="none" font-size="11">backup key (offline)</text><path d="M85 58V110" marker-end="url(#msArr)"/><path d="M260 58V110" marker-end="url(#msArr)"/><path d="M435 58V110" marker-end="url(#msArr)"/><rect x="90" y="112" width="340" height="40" fill="var(--soft)"/><text x="260" y="136" text-anchor="middle" stroke="none" font-size="11" font-weight="600">any 2 of the 3, in key order</text><path d="M260 152V172" marker-end="url(#msArr)"/><rect x="170" y="174" width="180" height="22" fill="none" stroke="var(--acc)" stroke-width="1.6"/><text x="260" y="189" text-anchor="middle" stroke="none" font-size="10" fill="var(--acc)">coin unlocks</text></svg>`,
         timelock: `<svg viewBox="0 0 520 150" fill="none" stroke="currentColor" stroke-width="1.2"><line x1="20" y1="90" x2="500" y2="90"/><path d="M490 85L500 90L490 95" fill="none"/><circle cx="120" cy="90" r="5" fill="currentColor"/><circle cx="360" cy="90" r="5" fill="currentColor"/><text x="120" y="50" text-anchor="middle" stroke="none" font-size="11" font-weight="600">CLTV: absolute</text><text x="120" y="118" text-anchor="middle" stroke="none" font-size="10">not spendable before block 800,000</text><text x="360" y="50" text-anchor="middle" stroke="none" font-size="11" font-weight="600">CSV: relative</text><text x="360" y="118" text-anchor="middle" stroke="none" font-size="10">not spendable until 144 blocks after confirmation</text><text x="500" y="140" text-anchor="end" stroke="none" font-size="9.5">time</text></svg>`,
         taproot: `<svg viewBox="0 0 520 236" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="170" y="8" width="180" height="40" fill="var(--soft)"/><text x="260" y="32" text-anchor="middle" stroke="none" font-size="11" font-weight="600">output key (looks like one key)</text><path d="M260 48V66H120V110"/><path d="M260 66H395V110"/><rect x="20" y="110" width="200" height="40" fill="var(--soft)"/><text x="120" y="134" text-anchor="middle" stroke="none" font-size="10.5">key path: cooperative signature</text><rect x="290" y="110" width="210" height="40" fill="var(--soft)"/><text x="395" y="134" text-anchor="middle" stroke="none" font-size="10.5">script path: tree of leaves</text><path d="M375 150L340 180"/><path d="M415 150L450 180"/><rect x="290" y="180" width="100" height="34" fill="none"/><text x="340" y="201" text-anchor="middle" stroke="none" font-size="10">leaf A: 2-of-2</text><rect x="400" y="180" width="110" height="34" fill="none"/><text x="455" y="201" text-anchor="middle" stroke="none" font-size="10">leaf B: after 144</text><text x="20" y="232" stroke="none" font-size="9.5">only the branch that is used is revealed. Unused leaves stay hidden.</text></svg>`,
       };
-
-      const ACT = ["widget", "reflect"];
-      let P = {};
-      const KEY = "bitshala-learn:" + L.id;
-      try {
-        P = JSON.parse(localStorage.getItem(KEY) || "{}");
-      } catch {}
-      const total = () =>
-        L.sections.flatMap((s) => s.blocks).filter((b) => ACT.includes(b.type))
-          .length;
-      function prog() {
-        const n = Object.keys(P).length,
-          t = total();
-        $("#prog").textContent = `${n} of ${t} activities`;
-        $("#bar").style.width = (n / t) * 100 + "%";
-      }
-      function done(id) {
-        if (P[id]) return;
-        P[id] = 1;
-        try {
-          localStorage.setItem(KEY, JSON.stringify(P));
-        } catch {}
-        prog();
-      }
 
       // Runs the learner's function by name. Anything other than a plain function is an error.
       function runUserFn(code, fnName, args) {
@@ -507,52 +458,7 @@
         },
       };
 
-      const BLOCKS = {
-        text: (b) => wrap(md(b.md)),
-        aside: (b) => wrap(inline(b.md), "aside"),
-        figure: (b) => {
-          const el = document.createElement("figure");
-          el.innerHTML =
-            ASSETS[b.asset] + `<figcaption>${b.caption}</figcaption>`;
-          return el;
-        },
-        widget: (b) => {
-          const el = wrap("");
-          WIDGETS[b.name](el, () => done(b.id), b.props);
-          return el;
-        },
-        reflect: (b) => {
-          const el = wrap(
-            `<div class="try"><span class="label">Write your note</span><p>${b.prompt}</p><textarea placeholder="${b.placeholder}"></textarea><button data-go>Compare with an example</button><div class="out"></div></div>`,
-          );
-          $("[data-go]", el).onclick = () => {
-            $(".out", el).innerHTML =
-              `<p>${b.model}</p><p class="small">Use this as a comparison, not something you need to copy word for word.</p>`;
-            done(b.id);
-          };
-          return el;
-        },
-        next: () => {
-          const n = L.next;
-          return wrap(
-            `<div class="label">Next lesson</div><h3>${n.id} ${n.title}</h3><p>${n.teaser}</p>`,
-            "next",
-          );
-        },
-      };
-      $("#head").innerHTML =
-        `<div class="kicker">${L.phase} · ${L.module}</div><h1>${L.title}</h1><p class="sub">${L.subtitle}</p><div class="meta">Lesson ${L.id} · about ${L.minutes} minutes · ${L.level}</div>`;
-      const main = $("#lesson");
-      L.sections.forEach((s) => {
-        const sec = document.createElement("section");
-        sec.id = s.id;
-        sec.innerHTML = `<div class="label">${s.label}</div><h2>${s.title}</h2>`;
-        s.blocks.forEach((b) => {
-          if (BLOCKS[b.type]) sec.appendChild(BLOCKS[b.type](b));
-        });
-        main.appendChild(sec);
-      });
-      prog();
+      LessonEngine.start({ widgets: WIDGETS, assets: ASSETS });
     </script>
     <script type="module" src="../../navigation.js"></script>
   </body>

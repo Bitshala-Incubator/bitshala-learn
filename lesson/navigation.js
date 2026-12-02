@@ -10,6 +10,16 @@ if (index === -1) {
 
 const siteRoot = new URL("../../../", window.location.href);
 
+const brand = document.querySelector("nav > span:first-child");
+if (brand && brand.textContent.includes("·")) {
+  const rest = brand.textContent.split("·").slice(1).join("·");
+  const home = document.createElement("a");
+  home.href = new URL("index.html", siteRoot);
+  home.textContent = "Bitshala Learn";
+  home.style.color = "inherit";
+  brand.replaceChildren(home, " ·" + rest);
+}
+
 const mountNavigation = () => {
   const container = document.querySelector("#lesson .next");
   if (!container || container.querySelector(".lesson-navigation")) return false;
