@@ -135,46 +135,12 @@
   opacity: 0.65;
 }
 
-.triage-count {
-  margin: 0 0 10px;
-  color: var(--mut);
-  font:
-    13px/1.4 system-ui,
-    sans-serif;
-}
-.triage-item {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--bg);
-}
-.triage-item h3 {
-  margin: 0 0 7px;
-  font:
-    600 20px/1.3 system-ui,
-    sans-serif;
-}
-.triage-item p {
-  line-height: 1.55;
-}
-.triage-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .try button.decision-selected,
 .try button.decision-selected:disabled {
   border-color: #43836a;
   background: #e3f0e8;
   color: #205b43;
   opacity: 1;
-}
-.triage-explanation {
-  margin: 14px 0 0;
-  padding: 11px 13px;
-  border-left: 3px solid #43836a;
-  background: color-mix(in srgb, #43836a 9%, var(--bg));
-  line-height: 1.5;
 }
 
 .scam-meter {

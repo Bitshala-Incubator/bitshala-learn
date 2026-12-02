@@ -1,6 +1,16 @@
-﻿import { lessons, modules } from "../lesson/course-data.js";
+﻿import { lessons, modules, minutes } from "../lesson/course-data.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
+
+const doneCount = (id) => {
+  try {
+    return Object.keys(
+      JSON.parse(localStorage.getItem("bitshala-learn:" + id) || "{}"),
+    ).length;
+  } catch {
+    return 0;
+  }
+};
 const siteRoot = new URL("../", import.meta.url);
 const main = $("#lesson");
 
@@ -42,6 +52,8 @@ for (const [moduleNumber, moduleLessons] of groups) {
   name.className = "module-name";
   name.textContent = `Module ${moduleNumber} · ${modules[moduleNumber] || "Bitcoin"}`;
   const count = document.createElement("span");
+  count.className = "module-count";
+  count.textContent = `${moduleLessons.length} lessons · ${moduleLessons.reduce((sum, l) => sum + (minutes[l.id] || 0), 0)} min`;
 
   summary.append(name, count);
   group.append(summary);
@@ -67,7 +79,11 @@ for (const [moduleNumber, moduleLessons] of groups) {
 
     const title = document.createElement("h3");
     title.textContent = lesson.title;
-    card.append(top, title);
+    const meta = document.createElement("p");
+    meta.className = "small";
+    const done = doneCount(lesson.id);
+    meta.textContent = `${minutes[lesson.id]} min · ${done ? `${done} activities done` : "Not started"}`;
+    card.append(top, title, meta);
     lessonList.append(card);
     records.push({ card, group });
   }

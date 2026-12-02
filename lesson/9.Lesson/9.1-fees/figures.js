@@ -62,25 +62,4 @@ window.LESSON_ASSETS = {
               <text class="accent" x="477" y="145" text-anchor="middle">Fee 1,500 sat</text>
               <text x="290" y="188" text-anchor="middle">The fee is never written down. It is the gap.</text>
             </svg>`,
-  bars: `<svg
-              viewBox="0 0 580 230"
-              role="img"
-              aria-labelledby="bars-title bars-desc"
-            >
-              <title id="bars-title">Fee rates of three transactions</title>
-              <desc id="bars-desc">
-                Tx A pays 5 sat per vbyte, Tx B pays 8 sat per vbyte and Tx C
-                pays 2 sat per vbyte.
-              </desc>
-              <line x1="80" y1="180" x2="520" y2="180" stroke="var(--ink)" stroke-width="2" />
-              <rect x="100" y="110" width="110" height="70" rx="4" fill="var(--soft)" stroke="var(--line)" />
-              <text x="155" y="102" text-anchor="middle">5 sat/vB</text>
-              <text x="155" y="206" text-anchor="middle">Tx A</text>
-              <rect x="235" y="68" width="110" height="112" rx="4" fill="var(--soft)" stroke="var(--acc)" stroke-width="2" />
-              <text class="accent" x="290" y="60" text-anchor="middle">8 sat/vB</text>
-              <text x="290" y="206" text-anchor="middle">Tx B</text>
-              <rect x="370" y="152" width="110" height="28" rx="4" fill="var(--soft)" stroke="var(--line)" />
-              <text x="425" y="144" text-anchor="middle">2 sat/vB</text>
-              <text x="425" y="206" text-anchor="middle">Tx C</text>
-            </svg>`,
 };

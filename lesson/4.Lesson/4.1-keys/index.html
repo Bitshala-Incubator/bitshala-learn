@@ -432,48 +432,11 @@
     </script>
 
     <script>
-      const $ = (s, r = document) => r.querySelector(s);
-      const L = JSON.parse($("#lesson-data").textContent);
-      const KEY = "bitshala-learn:" + L.id;
-      let P = {};
-      try {
-        P = JSON.parse(localStorage.getItem(KEY) || "{}");
-      } catch (e) {}
-      const inl = (s) =>
-        s
-          .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-          .replace(/\*(.+?)\*/g, "<i>$1</i>")
-          .replace(/`(.+?)`/g, "<code>$1</code>");
-      const md = (s) =>
-        s
-          .split("\n\n")
-          .map((p) => `<p>${inl(p)}</p>`)
-          .join("");
-      const wrap = (h, c = "") => {
-        const d = document.createElement("div");
-        d.className = "blk " + c;
-        d.innerHTML = h;
-        return d;
-      };
-      const ACT = ["widget", "choice", "reflect"];
-      const total = () =>
-        L.sections
-          .flatMap((s) => s.blocks)
-          .reduce((n, b) => n + (ACT.includes(b.type) ? 1 : 0), 0);
-      function prog() {
-        const n = Object.keys(P).length,
-          t = total();
-        $("#prog").textContent = n + " of " + t + " activities";
-        $("#bar").style.width = (n / t) * 100 + "%";
-      }
-      function done(id) {
-        if (P[id]) return;
-        P[id] = 1;
-        try {
-          localStorage.setItem(KEY, JSON.stringify(P));
-        } catch (e) {}
-        prog();
-      }
+      window.LESSON_MANUAL_START = true;
+    </script>
+    <script src="../../shared/lesson-engine.js"></script>
+    <script>
+      const { $, md, wrap, inl, done } = LessonEngine.helpers;
 
       const rhex = (n) => {
         let s = "";
@@ -485,9 +448,8 @@
       const WIDGETS = {
         KeyPlayground(el, p, fin) {
           el.classList.add("try");
-          let n = 0,
-            fired = false,
-            last = null;
+          let last = null,
+            fired = false;
           el.innerHTML = `<span class="label">Try it</span><div id="pairs"></div>
   <button data-go>Generate Example</button><button class="ghost" data-again disabled>Use that same private key again</button>
   <div class="msg" id="kp"></div>`;
@@ -497,7 +459,6 @@
               `<div class="pairline"><b>private</b>${pair.priv}</div><div class="pairline"><b>public</b>${pair.pub}</div>`,
             );
           $("[data-go]", el).onclick = () => {
-            n++;
             last = {
               priv: rhex(8) + "\u2026" + rhex(4),
               pub: "02" + rhex(8) + "\u2026" + rhex(4),
@@ -505,16 +466,16 @@
             addLine(last);
             $("[data-again]", el).disabled = false;
             $("#kp", el).textContent = "";
-            if (n >= 3 && !fired) {
-              fired = true;
-              fin();
-            }
           };
           $("[data-again]", el).onclick = () => {
             if (!last) return;
             addLine(last);
             $("#kp", el).textContent =
               "Same private key, same public key, every time. Derivation isn\u2019t random, it\u2019s a fixed calculation.";
+            if (!fired) {
+              fired = true;
+              fin();
+            }
           };
         },
 
@@ -678,37 +639,6 @@
           }
           draw();
         },
-
-        SpotPublish(el, p, fin) {
-          el.classList.add("try");
-          const sel = new Set();
-          let done2 = false;
-          const draw = () => {
-            el.innerHTML = `<span class="label">Try it</span><div class="tilegrid">${p.items.map((it, i) => `<button class="tile${sel.has(i) ? " sel" : ""}" data-i="${i}">${it.name}</button>`).join("")}</div><button data-check>Check</button><div class="msg" id="sp"></div>`;
-            el.querySelectorAll(".tile").forEach(
-              (b) =>
-                (b.onclick = () => {
-                  const i = +b.dataset.i;
-                  sel.has(i) ? sel.delete(i) : sel.add(i);
-                  draw();
-                }),
-            );
-            $("[data-check]", el).onclick = () => {
-              const ok = p.items.every((it, i) => sel.has(i) === it.bad);
-              el.querySelectorAll(".tile").forEach((b, i) =>
-                b.classList.add(p.items[i].bad ? "wrong" : "right"),
-              );
-              $("#sp", el).textContent = ok
-                ? "Exactly those two, and only those two."
-                : "Not quite, look again at which of these is a secret, and which is just information.";
-              if (ok && !done2) {
-                done2 = true;
-                fin();
-              }
-            };
-          };
-          draw();
-        },
         FillBlanks(el, p, fin) {
           el.classList.add("try");
           let n = 0;
@@ -722,12 +652,14 @@
               .join("");
           p.items.forEach((it, i) => {
             $('[data-i="' + i + '"]', el).onclick = () => {
-              const v = $("#fb" + i, el)
-                .value.trim()
-                .toLowerCase();
-              const ok = it.answers.some(
-                (a) => v === a.toLowerCase() || v.includes(a.toLowerCase()),
-              );
+              const norm = (s) =>
+                s
+                  .toLowerCase()
+                  .replace(/[^a-z\s]/g, "")
+                  .replace(/^(the|a|an)\s+/, "")
+                  .trim();
+              const v = norm($("#fb" + i, el).value);
+              const ok = it.answers.some((a) => v === norm(a));
               $("#fm" + i, el).textContent = ok
                 ? " right"
                 : " not quite, try again";
@@ -745,72 +677,11 @@
         },
       };
 
-      const BLOCKS = {
-        text: (b) => wrap(md(b.md)),
-        aside: (b) => wrap(inl(b.md), "aside"),
-        figure: (b) => {
-          const a = ASSETS[b.asset];
-          const el = document.createElement("figure");
-          el.innerHTML =
-            (/^(https?:|data:)/.test(a)
-              ? `<img src="${a}" alt="${b.caption}" style="max-width:100%">`
-              : a) + `<figcaption>${b.caption}</figcaption>`;
-          return el;
-        },
-        widget: (b) => {
-          const el = wrap("");
-          WIDGETS[b.name](el, b.props || {}, () => done(b.id));
-          return el;
-        },
-        reflect: (b) => {
-          const el = wrap(
-            `<div class="try">${md(b.prompt)}<textarea placeholder="${b.placeholder || ""}"></textarea><button data-go>Compare with ours</button><div class="out" style="margin-top:14px"></div></div>`,
-          );
-          $("[data-go]", el).onclick = () => {
-            $(".out", el).innerHTML = `<p>${inl(b.model)}</p>`;
-            done(b.id);
-          };
-          return el;
-        },
-        next: () => {
-          const n = L.next;
-          return wrap(
-            `<span class="label">Next lesson</span><h3>${n.id} ${n.title}</h3><p>${n.teaser}</p><a class="next-link" href="../../4.Lesson/4.2-addresses/">Start lesson ${n.id} →</a>`,
-            "next",
-          );
-        },
-      };
-
-      const errs = [];
-      L.sections.forEach((s) =>
-        s.blocks.forEach((b) => {
-          if (!BLOCKS[b.type])
-            errs.push(s.id + ': unknown block "' + b.type + '"');
-          if (b.type === "widget" && !WIDGETS[b.name])
-            errs.push(s.id + ': unknown widget "' + b.name + '"');
-          if (b.type === "figure" && !ASSETS[b.asset])
-            errs.push(s.id + ': missing asset "' + b.asset + '"');
-        }),
-      );
-      if (errs.length) {
-        const w = $("#warn");
-        w.style.display = "block";
-        w.innerHTML = errs.join("<br>");
-      }
-
-      $("#head").innerHTML =
-        `<div class="kicker">${L.phase} \u00b7 ${L.module}</div><h1>${L.title}</h1><p class="sub">${L.subtitle}</p><div class="meta">Lesson ${L.id} \u00b7 about ${L.minutes} minutes \u00b7 ${L.level}</div>`;
-      const main = $("#lesson");
-      L.sections.forEach((s, i) => {
-        const sec = document.createElement("section");
-        sec.id = s.id;
-        sec.innerHTML = `<div class="label">${s.label}</div><h2>${s.title}</h2>`;
-        s.blocks.forEach((b) => {
-          if (BLOCKS[b.type]) sec.appendChild(BLOCKS[b.type](b));
-        });
-        main.appendChild(sec);
+      LessonEngine.start({
+        widgets: WIDGETS,
+        assets: ASSETS,
+        widgetArgs: "el-p-fin",
       });
-      prog();
     </script>
     <script type="module" src="../../navigation.js"></script>
   </body>

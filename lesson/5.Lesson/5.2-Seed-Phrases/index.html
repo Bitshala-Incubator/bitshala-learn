@@ -205,8 +205,12 @@
         ]
       }
     </script>
+    <script>
+      window.LESSON_MANUAL_START = true;
+    </script>
+    <script src="../../shared/lesson-engine.js"></script>
     <script type="module">
-      const $ = (s, r = document) => r.querySelector(s);
+      const { $, L, inline, md, wrap, escapeHTML, done } = LessonEngine.helpers;
       let HDKey, bip39, wordlist;
       try {
         [{ HDKey }, bip39, { wordlist }] = await Promise.all([
@@ -222,7 +226,6 @@
         $("#prog").textContent = "Libraries failed to load";
         throw err;
       }
-      const L = JSON.parse($("#lesson-data").textContent);
       const TEST_MNEMONIC =
         "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
       const TEST_PASSPHRASE = "TREZOR";
@@ -244,63 +247,12 @@
             return Number.isSafeInteger(n) && n >= 0 && n < 2147483648;
           });
       };
-      const escapeHTML = (s) =>
-        String(s).replace(
-          /[&<>"']/g,
-          (c) =>
-            ({
-              "&": "&amp;",
-              "<": "&lt;",
-              ">": "&gt;",
-              '"': "&quot;",
-              "'": "&#39;",
-            })[c],
-        );
-      const inline = (s) =>
-        s
-          .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-          .replace(/\*(.+?)\*/g, "<i>$1</i>")
-          .replace(/`(.+?)`/g, "<code>$1</code>");
-      const md = (s) =>
-        s
-          .split("\n\n")
-          .map((p) => `<p>${inline(p)}</p>`)
-          .join("");
-      const wrap = (h, c = "") => {
-        const d = document.createElement("div");
-        d.className = "blk " + c;
-        d.innerHTML = h;
-        return d;
-      };
       const ASSETS = {
         wordindex: `<svg viewBox="0 0 480 110" fill="none" stroke="currentColor" stroke-width="1.2"><defs><marker id="arW" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="currentColor"/></marker></defs><rect x="10" y="30" width="120" height="44" rx="6" fill="var(--soft)"/><text x="70" y="48" text-anchor="middle" stroke="none" font-size="11">11 bits</text><text x="70" y="64" text-anchor="middle" stroke="none" font-size="9">from the entropy</text><path d="M130 52h26" marker-end="url(#arW)"/><rect x="166" y="30" width="130" height="44" rx="6" fill="var(--soft)"/><text x="231" y="48" text-anchor="middle" stroke="none" font-size="11">Index 0 to 2047</text><text x="231" y="64" text-anchor="middle" stroke="none" font-size="9">just a number</text><path d="M296 52h26" marker-end="url(#arW)"/><rect x="332" y="30" width="138" height="44" rx="6" fill="var(--soft)"/><text x="401" y="48" text-anchor="middle" stroke="none" font-size="11">One word</text><text x="401" y="64" text-anchor="middle" stroke="none" font-size="8.5">from the published list</text></svg>`,
         seedflow: `<svg viewBox="0 0 490 170" fill="none" stroke="currentColor" stroke-width="1.3"><defs><marker id="ar3" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="currentColor"/></marker></defs><rect x="10" y="20" width="150" height="40" rx="6" fill="var(--soft)"/><text x="85" y="44" text-anchor="middle" stroke="none" font-size="11">Entropy + checksum</text><path d="M160 40h28" marker-end="url(#ar3)"/><rect x="190" y="20" width="100" height="40" rx="6" fill="var(--soft)"/><text x="240" y="44" text-anchor="middle" stroke="none" font-size="12">12 words</text><path d="M240 60v38" marker-end="url(#ar3)"/><rect x="10" y="108" width="150" height="40" rx="6" fill="var(--soft)"/><text x="85" y="132" text-anchor="middle" stroke="none" font-size="11">Optional passphrase</text><path d="M160 128h28" marker-end="url(#ar3)"/><rect x="190" y="100" width="150" height="56" rx="6" fill="var(--soft)"/><text x="265" y="124" text-anchor="middle" stroke="none" font-size="10">PBKDF2-HMAC-SHA512</text><text x="265" y="140" text-anchor="middle" stroke="none" font-size="9">2048 rounds</text><path d="M340 128h22" marker-end="url(#ar3)"/><rect x="364" y="100" width="116" height="56" rx="6" fill="var(--soft)"/><text x="422" y="122" text-anchor="middle" stroke="none" font-size="11">64-byte seed</text><text x="422" y="138" text-anchor="middle" stroke="none" font-size="9">ready for BIP32</text></svg>`,
         scanlimit: `<svg viewBox="0 0 480 130" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="10" y="20" width="36" height="36" rx="4" fill="var(--soft)"/><text x="28" y="43" text-anchor="middle" stroke="none" font-size="10">0</text><text x="28" y="76" text-anchor="middle" stroke="none" font-size="9">last used</text><rect x="54" y="20" width="36" height="36" rx="4" fill="var(--soft)"/><text x="72" y="43" text-anchor="middle" stroke="none" font-size="10">1</text><rect x="98" y="20" width="36" height="36" rx="4" fill="var(--soft)"/><text x="116" y="43" text-anchor="middle" stroke="none" font-size="10">2</text><text x="154" y="43" text-anchor="middle" stroke="none" font-size="14">...</text><rect x="180" y="20" width="42" height="36" rx="4" fill="var(--soft)"/><text x="201" y="43" text-anchor="middle" stroke="none" font-size="10">20</text><line x1="244" y1="8" x2="244" y2="70" stroke-dasharray="4 4"/><text x="244" y="90" text-anchor="middle" stroke="none" font-size="9">20 consecutive</text><text x="244" y="104" text-anchor="middle" stroke="none" font-size="9">unused addresses</text><rect x="310" y="20" width="42" height="36" rx="4" fill="var(--soft)"/><text x="331" y="43" text-anchor="middle" stroke="none" font-size="10">21</text><text x="331" y="76" text-anchor="middle" stroke="none" font-size="9">not reached</text><text x="398" y="43" text-anchor="middle" stroke="none" font-size="14">...</text><text x="398" y="90" text-anchor="middle" stroke="none" font-size="9">later keys</text><text x="398" y="104" text-anchor="middle" stroke="none" font-size="9">still derive</text></svg>`,
         pathbranch: `<svg viewBox="0 0 460 170" fill="none" stroke="currentColor" stroke-width="1.2"><defs><marker id="ar4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="currentColor"/></marker></defs><rect x="175" y="10" width="110" height="36" rx="6" fill="var(--soft)"/><text x="230" y="33" text-anchor="middle" stroke="none" font-size="11">Same seed</text><path d="M230 46L110 95M230 46L350 95" marker-end="url(#ar4)"/><rect x="40" y="95" width="140" height="34" rx="6" fill="var(--soft)"/><text x="110" y="116" text-anchor="middle" stroke="none" font-size="10">m/44'/0'/0'/0/0</text><rect x="280" y="95" width="140" height="34" rx="6" fill="var(--soft)"/><text x="350" y="116" text-anchor="middle" stroke="none" font-size="10">m/0'/0'/0'</text><path d="M110 129v15M350 129v15" marker-end="url(#ar4)"/><text x="110" y="160" text-anchor="middle" stroke="none" font-size="10">Key set A</text><text x="350" y="160" text-anchor="middle" stroke="none" font-size="10">Key set B, unrelated</text></svg>`,
       };
-      const ACT = ["widget", "reflect"];
-      let P = {};
-      const KEY = "bitshala-learn:" + L.id;
-      try {
-        P = JSON.parse(localStorage.getItem(KEY) || "{}");
-      } catch {}
-      const total = () =>
-        L.sections.flatMap((s) => s.blocks).filter((b) => ACT.includes(b.type))
-          .length;
-      function prog() {
-        const n = Object.keys(P).length,
-          t = total();
-        $("#prog").textContent = `${n} of ${t} activities`;
-        $("#bar").style.width = (n / t) * 100 + "%";
-      }
-      function done(id) {
-        if (P[id]) return;
-        P[id] = 1;
-        try {
-          localStorage.setItem(KEY, JSON.stringify(P));
-        } catch {}
-        prog();
-      }
       function terminalLine(cmd, out, err = false) {
         return `<div class="tline"><span class="tprompt">$</span>${escapeHTML(cmd)}</div><div class="tout${err ? " terr" : ""}">${escapeHTML(out)}</div>`;
       }
@@ -672,58 +624,7 @@
           draw();
         },
       };
-      const BLOCKS = {
-        text: (b) => wrap(md(b.md)),
-        aside: (b) => wrap(inline(b.md), "aside"),
-        figure: (b) => {
-          const el = document.createElement("figure");
-          el.innerHTML =
-            ASSETS[b.asset] + `<figcaption>${b.caption}</figcaption>`;
-          return el;
-        },
-        table: (b) => {
-          const el = document.createElement("div");
-          el.className = "blk";
-          el.innerHTML = `<table class="vtable"><thead><tr>${b.headers.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-          return el;
-        },
-        widget: (b) => {
-          const el = wrap("");
-          WIDGETS[b.name](el, () => done(b.id));
-          return el;
-        },
-        reflect: (b) => {
-          const el = wrap(
-            `<div class="try"><span class="label">Write your report</span><p>${b.prompt}</p><textarea placeholder="${b.placeholder}"></textarea><button data-go>Compare with an example</button><div class="out"></div></div>`,
-          );
-          $("[data-go]", el).onclick = () => {
-            $(".out", el).innerHTML =
-              `<p>${b.model}</p><p class="small">Use this as a comparison, not something you need to copy word for word.</p>`;
-            done(b.id);
-          };
-          return el;
-        },
-        next: () => {
-          const n = L.next;
-          return wrap(
-            `<div class="label">Next lesson</div><h3>${n.id} ${n.title}</h3><p>${n.teaser}</p>`,
-            "next",
-          );
-        },
-      };
-      $("#head").innerHTML =
-        `<div class="kicker">${L.phase} · ${L.module}</div><h1>${L.title}</h1><p class="sub">${L.subtitle}</p><div class="meta">Lesson ${L.id} · about ${L.minutes} minutes · ${L.level}</div>`;
-      const main = $("#lesson");
-      L.sections.forEach((s) => {
-        const sec = document.createElement("section");
-        sec.id = s.id;
-        sec.innerHTML = `<div class="label">${s.label}</div><h2>${s.title}</h2>`;
-        s.blocks.forEach((b) => {
-          if (BLOCKS[b.type]) sec.appendChild(BLOCKS[b.type](b));
-        });
-        main.appendChild(sec);
-      });
-      prog();
+      LessonEngine.start({ widgets: WIDGETS, assets: ASSETS });
     </script>
     <script type="module" src="../../navigation.js"></script>
   </body>
