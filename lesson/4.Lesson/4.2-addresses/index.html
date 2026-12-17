@@ -9,8 +9,9 @@
     <title>Addresses — Bitshala Learn 4.2</title>
     <link rel="stylesheet" href="../../../styles/global.css" />
     <link rel="stylesheet" href="../../../styles/lesson.css" />
+    <link rel="stylesheet" href="../progressive-reader.css" />
   </head>
-  <body class="lesson-42">
+  <body class="lesson-42 lesson-reader">
     <nav>
       <span>Bitshala Learn · Lesson 4.2</span><span id="prog"></span>
       <div id="bar"></div>
@@ -18,7 +19,33 @@
     <div class="wrap">
       <header id="head"></header>
       <div id="warn"></div>
-      <main id="lesson"></main>
+      <main id="lesson" tabindex="0" aria-label="Lesson content"></main>
+      <div id="byte-reader" aria-label="Lesson progress">
+        <div class="byte-reader-top">
+          <span class="byte-reader-section" data-byte-section></span>
+          <span class="byte-reader-count" data-byte-count></span>
+        </div>
+        <div
+          class="byte-reader-track"
+          role="progressbar"
+          aria-label="Progress through this lesson"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div class="byte-reader-fill" data-byte-fill></div>
+        </div>
+        <div class="byte-reader-controls">
+          <button class="ghost" type="button" data-byte-prev>Previous</button>
+          <p
+            class="byte-reader-status"
+            data-byte-status
+            role="status"
+            aria-live="polite"
+          ></p>
+          <button type="button" data-byte-next>Continue</button>
+        </div>
+      </div>
     </div>
 
     <script type="application/json" id="lesson-data">
@@ -57,7 +84,6 @@
               }
             ]
           },
-
           {
             "id": "fourlayers",
             "label": "Four different things",
@@ -70,10 +96,27 @@
               {
                 "type": "aside",
                 "md": "One thing addresses are never allowed to contain, under any format: your private key. Not encoded, not hinted at, never."
+              },
+              {
+                "type": "widget",
+                "id": "w-micro-address",
+                "name": "MicroQuiz",
+                "props": {
+                  "title": "Identify an Address",
+                  "instruction": "Choose the statement that matches the roles just explained.",
+                  "question": "Which description fits a Bitcoin address?",
+                  "options": [
+                    "It is shareable text that points to spending conditions.",
+                    "It is the private key in a different format.",
+                    "It is the script that a node executes."
+                  ],
+                  "answer": 0,
+                  "right": "Correct. An address is a shareable encoding that points to spending conditions; it is not the key or the script itself.",
+                  "wrong": "Not quite. The lesson distinguishes the address from both the cryptographic keys and the script."
+                }
               }
             ]
           },
-
           {
             "id": "p2pk3",
             "label": "The oldest pattern",
@@ -85,7 +128,6 @@
               }
             ]
           },
-
           {
             "id": "p2pkh3",
             "label": "The long-standing default",
@@ -97,24 +139,6 @@
               }
             ]
           },
-
-          {
-            "id": "p2sh3",
-            "label": "Paying to a rule, not a key",
-            "title": "P2SH: Base58Check, starting with 3",
-            "blocks": [
-              {
-                "type": "text",
-                "md": "**Pay-to-Script-Hash**, P2SH, addresses commonly start with **3**. Instead of hashing a public key, P2SH hashes an entire spending script, which could require two signatures out of three, a time lock, nearly any rule Bitcoin supports.\n\nWhoever pays you never needs to see or understand that rule. They pay the hash. You\u2019re the one who reveals the real script and proves you satisfy it, when you spend."
-              },
-              {
-                "type": "figure",
-                "asset": "layers",
-                "caption": "Same shape of idea, different version byte: 1 for a key\u2019s hash, 3 for a script\u2019s hash."
-              }
-            ]
-          },
-
           {
             "id": "followpayment",
             "label": "Try it",
@@ -141,19 +165,22 @@
               }
             ]
           },
-
           {
-            "id": "segwitv0",
-            "label": "The real trap",
-            "title": "bc1q isn\u2019t one thing, it\u2019s two",
+            "id": "p2sh3",
+            "label": "Paying to a rule, not a key",
+            "title": "P2SH: Base58Check, starting with 3",
             "blocks": [
               {
                 "type": "text",
-                "md": "Native SegWit addresses use **Bech32** encoding and commonly start with **bc1q** on mainnet. Here\u2019s the part worth slowing down for: **that prefix alone doesn\u2019t distinguish P2WPKH from P2WSH.**\n\n**P2WPKH** uses a 20-byte public-key hash in its witness program. **P2WSH** uses a 32-byte script hash. Their standard Bech32 encodings therefore come out different lengths as a side effect, but length is a rough heuristic, not the actual check. A wallet should decode the address and inspect its witness version and program directly, rather than rely on length alone."
+                "md": "**Pay-to-Script-Hash**, P2SH, addresses commonly start with **3**. Instead of hashing a public key, P2SH hashes an entire spending script, which could require two signatures out of three, a time lock, nearly any rule Bitcoin supports.\n\nWhoever pays you never needs to see or understand that rule. They pay the hash. You\u2019re the one who reveals the real script and proves you satisfy it, when you spend."
+              },
+              {
+                "type": "figure",
+                "asset": "layers",
+                "caption": "Same shape of idea, different version byte: 1 for a key\u2019s hash, 3 for a script\u2019s hash."
               }
             ]
           },
-
           {
             "id": "choosepattern",
             "label": "Try it",
@@ -207,7 +234,34 @@
               }
             ]
           },
-
+          {
+            "id": "segwitv0",
+            "label": "The real trap",
+            "title": "bc1q isn\u2019t one thing, it\u2019s two",
+            "blocks": [
+              {
+                "type": "text",
+                "md": "Native SegWit addresses use **Bech32** encoding and commonly start with **bc1q** on mainnet. Here\u2019s the part worth slowing down for: **that prefix alone doesn\u2019t distinguish P2WPKH from P2WSH.**\n\n**P2WPKH** uses a 20-byte public-key hash in its witness program. **P2WSH** uses a 32-byte script hash. Their standard Bech32 encodings therefore come out different lengths as a side effect, but length is a rough heuristic, not the actual check. A wallet should decode the address and inspect its witness version and program directly, rather than rely on length alone."
+              },
+              {
+                "type": "widget",
+                "id": "w-micro-segwit",
+                "name": "MicroQuiz",
+                "props": {
+                  "title": "Check the SegWit v0 Prefix",
+                  "instruction": "Answer using the distinction in the explanation.",
+                  "question": "Does the bc1q prefix by itself distinguish P2WPKH from P2WSH?",
+                  "options": [
+                    "Yes. The prefix identifies which of those two programs is used.",
+                    "No. Both use bc1q; decode the witness version and program to tell."
+                  ],
+                  "answer": 1,
+                  "right": "Correct. The prefix alone does not distinguish them; the wallet should decode the witness version and program.",
+                  "wrong": "Not quite. Both are native SegWit v0 and commonly begin with bc1q, so the wallet must inspect the decoded witness program."
+                }
+              }
+            ]
+          },
           {
             "id": "taproot3",
             "label": "A new output key, a fixed checksum",
@@ -224,7 +278,6 @@
               }
             ]
           },
-
           {
             "id": "clueproof",
             "label": "The thesis",
@@ -236,7 +289,6 @@
               }
             ]
           },
-
           {
             "id": "debugwallet",
             "label": "Try it",
@@ -254,7 +306,6 @@
               }
             ]
           },
-
           {
             "id": "investigate",
             "label": "Try it",
@@ -276,7 +327,6 @@
               }
             ]
           },
-
           {
             "id": "finalreview",
             "label": "Final assessment",
@@ -334,7 +384,6 @@
               }
             ]
           },
-
           {
             "id": "wrap2",
             "label": "Where this leaves you",
@@ -344,7 +393,9 @@
                 "type": "text",
                 "md": "Aarav can now read Meera\u2019s address properly: what its prefix claims, what that claim does and doesn\u2019t prove, and what his wallet owes him before he trusts it. That\u2019s the actual skill, not memorising which digit means what."
               },
-              { "type": "next" }
+              {
+                "type": "next"
+              }
             ]
           }
         ]
@@ -688,6 +739,68 @@
         },
       };
 
+      WIDGETS.MicroQuiz = (el, p, fin) => {
+        el.classList.add("try", "micro-quiz");
+        let selected = null;
+        const choices = document.createElement("div");
+        choices.className = "micro-quiz-options";
+        choices.setAttribute("role", "group");
+        choices.setAttribute("aria-label", "Answer options");
+
+        const question = document.createElement("p");
+        question.className = "micro-quiz-question";
+        question.textContent = p.question;
+
+        const feedback = document.createElement("p");
+        feedback.className = "micro-quiz-feedback";
+        feedback.setAttribute("role", "status");
+        feedback.setAttribute("aria-live", "polite");
+
+        const submit = document.createElement("button");
+        submit.type = "button";
+        submit.className = "micro-quiz-submit";
+        submit.textContent = "Submit Answer";
+        submit.disabled = true;
+
+        p.options.forEach((option, index) => {
+          const choice = document.createElement("button");
+          choice.type = "button";
+          choice.className = "opt";
+          choice.textContent = option;
+          choice.setAttribute("aria-pressed", "false");
+          choice.addEventListener("click", () => {
+            selected = index;
+            choices.querySelectorAll("button").forEach((button) => {
+              button.classList.toggle("sel", button === choice);
+              button.setAttribute("aria-pressed", String(button === choice));
+              button.classList.remove("right", "wrong");
+            });
+            feedback.textContent = "";
+            delete feedback.dataset.result;
+            submit.disabled = false;
+          });
+          choices.append(choice);
+        });
+
+        submit.addEventListener("click", () => {
+          if (selected === null) return;
+          const correct = selected === p.answer;
+          const chosen = choices.children[selected];
+          chosen.classList.add(correct ? "right" : "wrong");
+          feedback.dataset.result = correct ? "good" : "retry";
+          feedback.textContent = correct ? p.right : p.wrong;
+          if (correct) {
+            choices.querySelectorAll("button").forEach((button) => {
+              button.disabled = true;
+            });
+            submit.disabled = true;
+            fin();
+          }
+        });
+
+        el.replaceChildren(question, choices, submit, feedback);
+      };
+
       LessonEngine.start({
         widgets: WIDGETS,
         assets: ASSETS,
@@ -695,5 +808,6 @@
       });
     </script>
     <script type="module" src="../../navigation.js"></script>
+    <script src="../progressive-reader.js"></script>
   </body>
 </html>

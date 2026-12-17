@@ -1,0 +1,324 @@
+#byte-reader {
+  position: static;
+  margin: 28px 0 0;
+  padding: 12px 0;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+}
+
+.byte-reader-top,
+.byte-reader-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.byte-reader-section {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.byte-reader-count,
+.byte-reader-status {
+  color: var(--mut);
+}
+
+.byte-reader-track {
+  height: 3px;
+  margin: 9px 0 10px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.byte-reader-fill {
+  width: 0;
+  height: 100%;
+  background: var(--acc);
+  transition: width 160ms ease;
+}
+
+.byte-reader-controls button {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.byte-exercise {
+  margin: 1.1em 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+}
+
+.byte-exercise-heading {
+  margin: 0 0 9px;
+  font:
+    650 17px/1.35 system-ui,
+    sans-serif;
+  color: var(--ink);
+}
+
+.byte-exercise-description {
+  margin: 0 0 12px;
+  color: var(--mut);
+  font:
+    14px/1.55 system-ui,
+    sans-serif;
+}
+
+.byte-exercise-description .blk {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.byte-exercise-content > .blk {
+  margin: 0;
+}
+
+.micro-quiz-question {
+  margin: 0 0 12px;
+  font-weight: 650;
+}
+
+.micro-quiz-options {
+  display: grid;
+  gap: 7px;
+}
+
+.micro-quiz-options .opt {
+  margin: 0;
+  text-align: left;
+}
+
+.micro-quiz-submit {
+  margin: 12px 0 0;
+}
+
+.micro-quiz-feedback {
+  min-height: 1.5em;
+  margin: 10px 0 0;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+}
+
+.byte-reader-controls [data-byte-prev] {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.byte-reader-status {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+}
+
+#lesson.byte-reader-active > section {
+  margin-top: 22px;
+}
+
+#lesson.byte-reader-active > section[hidden],
+.byte-step[hidden] {
+  display: none !important;
+}
+
+.byte-step {
+  min-height: 5rem;
+  padding: 2px 0;
+}
+
+/* Keep lesson content in normal document flow for reliable wheel and touch scrolling. */
+body.lesson-reader {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: block;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body.lesson-reader > nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 8px 20px;
+  font:
+    13px system-ui,
+    sans-serif;
+}
+
+body.lesson-reader > .wrap {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  padding: 0 0 180px;
+}
+
+/* The 4.2 chapter stylesheet has a more specific page-width rule for .wrap. */
+body.lesson-reader.lesson-42 > .wrap {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 180px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .byte-reader-fill {
+    transition: none;
+  }
+}
+
+body.lesson-reader #head,
+body.lesson-reader #warn,
+body.lesson-reader #lesson {
+  width: min(100%, 640px);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+body.lesson-reader #head {
+  position: sticky;
+  top: 36px;
+  z-index: 3;
+  background: var(--bg);
+  padding-top: 18px;
+  padding-bottom: 10px;
+}
+
+body.lesson-reader #head h1 {
+  font-size: clamp(30px, 5vw, 42px);
+}
+
+body.lesson-reader #head .sub {
+  font-size: 18px;
+}
+
+body.lesson-reader #head .meta {
+  margin-top: 8px;
+}
+
+body.lesson-reader-subsequent #head .sub,
+body.lesson-reader-subsequent #head .meta {
+  display: none;
+}
+
+body.lesson-reader-next-overview #lesson > section:not([hidden]) > .label,
+body.lesson-reader-next-overview #lesson > section:not([hidden]) > h2 {
+  display: none;
+}
+
+body.lesson-reader-next-overview.lesson-reader-41
+  #lesson
+  > section:not([hidden])
+  .next {
+  border-top: 0;
+}
+
+body.lesson-reader #lesson {
+  height: auto;
+  overflow: visible;
+  padding-top: 0;
+  padding-bottom: 20px;
+}
+
+body.lesson-reader .opt.sel,
+body.lesson-reader .opt[aria-pressed="true"],
+body.lesson-reader .tile.sel,
+body.lesson-reader .tile.selected {
+  border-color: var(--acc);
+  background: var(--soft);
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+body.lesson-reader #lesson button:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 3px;
+}
+
+body.lesson-reader #lesson.byte-reader-active > section {
+  margin: 8px 0 24px;
+}
+
+body.lesson-reader #byte-reader {
+  z-index: 6;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 10px max(20px, calc((100% - 640px) / 2))
+    calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+body.lesson-reader::-webkit-scrollbar,
+html:has(body.lesson-reader)::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html:has(body.lesson-reader) {
+  scrollbar-width: none;
+}
+
+@media (max-width: 520px) {
+  body.lesson-reader #head,
+  body.lesson-reader #warn,
+  body.lesson-reader #lesson {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  body.lesson-reader #head {
+    top: 36px;
+    padding-top: 10px;
+  }
+  body.lesson-reader #head h1 {
+    font-size: clamp(28px, 8vw, 36px);
+  }
+  body.lesson-reader #head .sub {
+    font-size: 16px;
+  }
+  body.lesson-reader #head .meta {
+    font-size: 12px;
+  }
+  body.lesson-reader #byte-reader {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .byte-reader-controls {
+    gap: 7px;
+  }
+
+  .byte-reader-controls button {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+
+  .byte-reader-status {
+    font-size: 11px;
+  }
+
+  .byte-exercise {
+    padding: 14px;
+  }
+}

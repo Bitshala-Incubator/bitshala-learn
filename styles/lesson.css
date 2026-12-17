@@ -1067,6 +1067,105 @@ code {
 a {
   color: var(--ink);
 }
+
+body.lesson-42 {
+  font:
+    20px/1.75 Charter,
+    "Iowan Old Style",
+    Georgia,
+    "Times New Roman",
+    serif;
+}
+body.lesson-42 .wrap {
+  max-width: 640px;
+  margin: auto;
+  padding: 0 20px 0;
+}
+body.lesson-42 header {
+  padding: 56px 0 8px;
+}
+body.lesson-42 h1 {
+  font-size: clamp(34px, 7vw, 50px);
+  line-height: 1.1;
+  margin: 0.25em 0 0.3em;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+body.lesson-42 h2 {
+  font-size: 30px;
+  line-height: 1.2;
+  margin: 0.2em 0 0.7em;
+  font-weight: 600;
+}
+body.lesson-42 p {
+  margin: 0 0 1.1em;
+}
+body.lesson-42 .sub {
+  font-style: italic;
+  color: var(--mut);
+  font-size: 22px;
+  margin: 0;
+}
+body.lesson-42 .meta {
+  display: block;
+  font:
+    14px system-ui,
+    sans-serif;
+  color: var(--mut);
+  margin: 16px 0 0;
+}
+body.lesson-42 section {
+  margin: 72px 0;
+  scroll-margin-top: 0;
+}
+body.lesson-42 button {
+  font:
+    15px system-ui,
+    sans-serif;
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-weight: 400;
+}
+body.lesson-42 .label {
+  color: var(--mut);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+body.lesson-42 #dresults {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+body.lesson-42 .testline {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font:
+    13px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+}
+body.lesson-42 .testline .status {
+  display: block;
+  color: var(--mut);
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  body.lesson-42 {
+    font-size: 18px;
+  }
+  body.lesson-42 .wrap {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  body.lesson-42 h2 {
+    font-size: 27px;
+  }
+}
 button:focus-visible,
 input:focus-visible {
   outline: 2px solid var(--acc);
